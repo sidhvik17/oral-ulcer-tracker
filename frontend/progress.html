@@ -102,10 +102,12 @@
 
         let healingChart = null;
 
+        const API_BASE = ''; // Same-origin in production (HF Spaces)
+
         async function loadProgress() {
             try {
                 // Fetch progress data
-                const progressResponse = await fetch(`http://localhost:5000/api/progress/${sessionId}`, {
+                const progressResponse = await fetch(`${API_BASE}/api/progress/${sessionId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
@@ -119,7 +121,7 @@
                 console.log('Progress data:', progressData);
 
                 // Fetch alerts
-                const alertsResponse = await fetch(`http://localhost:5000/api/alerts/${sessionId}`, {
+                const alertsResponse = await fetch(`${API_BASE}/api/alerts/${sessionId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
@@ -133,7 +135,7 @@
                 console.log('Alerts data:', alertsData);
 
                 // Fetch images list (session-scoped endpoint to avoid conflict with single-image file endpoint)
-                const imagesResponse = await fetch(`http://localhost:5000/api/sessions/${sessionId}/images`, {
+                const imagesResponse = await fetch(`${API_BASE}/api/sessions/${sessionId}/images`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
@@ -252,6 +254,28 @@
                 return;
             }
 
+            // Load protected images via fetch() so we can send Authorization header.
+            // This avoids relying on <img> querystring tokens (which can be brittle across deployments).
+            async function loadImageWithAuth(imgEl, imageId, type) {
+                try {
+                    const res = await fetch(`${API_BASE}/api/images/${imageId}?type=${encodeURIComponent(type)}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const blob = await res.blob();
+                    const url = URL.createObjectURL(blob);
+                    imgEl.dataset.objectUrl = url;
+                    imgEl.src = url;
+                } catch (e) {
+                    // fallback to original
+                    if (type !== 'original') {
+                        return loadImageWithAuth(imgEl, imageId, 'original');
+                    }
+                    imgEl.alt = 'Image not available';
+                    imgEl.style.border = '2px solid var(--danger-color)';
+                }
+            }
+
             container.innerHTML = `
                 <div class="dashboard-grid">
                     ${images.map((img, index) => {
@@ -298,9 +322,10 @@
                             <div style="margin-bottom: 0.5rem;">
                                 ${healingBadge}
                             </div>
-                            <img src="http://localhost:5000/api/images/${img.id}?type=segmentation&token=${encodeURIComponent(token || '')}" 
+                            <img data-image-id="${img.id}"
+                                 src=""
                                  style="width: 100%; border-radius: var(--radius-md); margin-bottom: 1rem; border: 2px solid ${index > 0 ? (images[index - 1].ulcer_area_pixels > img.ulcer_area_pixels ? 'var(--success-color)' : 'var(--danger-color)') : 'var(--secondary-color)'};"
-                                 onerror="this.src='http://localhost:5000/api/images/${img.id}?type=original&token=${encodeURIComponent(token || '')}'">
+                                 alt="Ulcer image">
                             <div class="d-flex justify-between">
                                 <div>
                                     <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">Area</p>
@@ -317,6 +342,12 @@
             }).join('')}
                 </div>
             `;
+
+            // Hydrate image elements after HTML insertion
+            container.querySelectorAll('img[data-image-id]').forEach((imgEl) => {
+                const imageId = imgEl.getAttribute('data-image-id');
+                loadImageWithAuth(imgEl, imageId, 'segmentation');
+            });
         }
 
         loadProgress();

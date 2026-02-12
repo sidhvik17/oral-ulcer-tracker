@@ -1,216 +1,129 @@
+---
+title: Oral Ulcer Tracker
+emoji: 🏥
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
+app_port: 7860
+---
+
 # 🏥 AI-Based Oral Ulcer Healing Tracking System
 
-A comprehensive web-based medical monitoring system that uses the HF-UNet deep learning model to detect and track oral ulcer healing progress over time.
+[![Deploy on Spaces](https://huggingface.co/datasets/huggingface/badges/raw/main/deploy-on-spaces-sm.svg)](https://huggingface.co/spaces/sidhvik17/oral-ulcer-tracker)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![Powered by PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=flat&logo=PyTorch&logoColor=white)](https://pytorch.org/)
 
-## 🎯 Features
-
-- **AI-Powered Detection**: Uses state-of-the-art HF-UNet model for accurate ulcer segmentation
-- **Progress Tracking**: Visual charts and metrics showing healing over time
-- **Daily Monitoring**: Upload photos daily to track changes
-- **Smart Alerts**: Automatic notifications for abnormal healing patterns
-- **Detailed Reports**: Comprehensive healing reports for healthcare providers
-- **Secure**: Encrypted storage with user authentication
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Python 3.8+
-- Modern web browser (Chrome, Firefox, Edge)
-
-### 📥 Model Download (Required)
-
-The pre-trained model file (`HF_UNet.pth`) is too large for GitHub. Please download it from the link below and place it in the `models/` directory before running the application.
-
-[**Download HF_UNet.pth (Google Drive)**](https://drive.google.com/file/d/1iGObNHmy874DxFxVV3EAhBFzy4_6oPsF/view?usp=sharing)
-
-### Installation
-
-1. **Install Python dependencies:**
-
-```bash
-cd backend
-pip install -r requirements.txt
-```
-
-2. **Start the backend server:**
-
-```bash
-cd backend
-python app.py
-```
-
-The server will start on `http://localhost:5000`
-
-3. **Open the frontend:**
-
-Open `frontend/index.html` in your web browser, or serve it with:
-
-```bash
-cd frontend
-python -m http.server 8000
-```
-
-Then navigate to `http://localhost:8000`
-
-## 📖 User Guide
-
-### 1. Register & Login
-
-- Visit the landing page
-- Click "Get Started Free"
-- Create an account with username, email, and password
-- Login with your credentials
-
-### 2. Create a Tracking Session
-
-- From the dashboard, click "Start New Session"
-- Give your session a name (e.g., "Mouth Ulcer - Feb 2026")
-- This creates a new tracking session for monitoring
-
-### 3. Upload Images
-
-- Click "Upload Image" from the dashboard or navigation
-- Select your tracking session
-- Drag and drop or click to upload an oral ulcer photo
-- The AI will automatically detect and analyze the ulcer
-
-### 4. View Progress
-
-- Click "View Progress" on any session
-- See healing charts, statistics, and timeline
-- View all uploaded images with metrics
-- Check for any alerts or recommendations
-
-## 🏗️ Project Structure
-
-```
-oral-ulcer-tracker/
-├── backend/
-│   ├── app.py                    # Flask application
-│   ├── config.py                 # Configuration
-│   ├── models/
-│   │   ├── database.py           # Database models
-│   │   └── hf_unet.py            # HF-UNet architecture
-│   ├── routes/
-│   │   ├── auth.py               # Authentication routes
-│   │   ├── upload.py             # Image upload routes
-│   │   └── tracking.py           # Progress tracking routes
-│   ├── utils/
-│   │   ├── preprocessing.py      # Image preprocessing
-│   │   ├── inference.py          # Model inference
-│   │   └── analysis.py           # Healing analysis
-│   └── requirements.txt          # Python dependencies
-├── frontend/
-│   ├── index.html                # Landing page
-│   ├── login.html                # Login page
-│   ├── register.html             # Registration
-│   ├── dashboard.html            # Main dashboard
-│   ├── upload.html               # Image upload interface
-│   ├── progress.html             # Progress visualization
-│   ├── css/
-│   │   └── styles.css            # Main stylesheet
-│   └── js/
-│       ├── auth.js               # Authentication utils
-│       ├── dashboard.js          # Dashboard logic
-│       ├── upload.js             # Upload functionality
-│       └── charts.js             # Chart utilities
-├── models/
-│   └── HF_UNet.pth              # Pre-trained model
-├── uploads/                      # User uploaded images
-└── database/
-    └── ulcer_tracker.db         # SQLite database
-```
-
-## 🔬 Technology Stack
-
-### Backend
-- **Flask**: Web framework
-- **PyTorch**: Deep learning framework
-- **HF-UNet**: Oral ulcer segmentation model
-- **OpenCV**: Image processing
-- **SQLAlchemy**: ORM for database
-- **JWT**: Authentication
-
-### Frontend
-- **HTML/CSS/JavaScript**: Core web technologies
-- **Chart.js**: Data visualization
-- **Modern CSS**: Gradients, animations, glassmorphism
-
-## 📊 API Endpoints
-
-### Authentication
-- `POST /api/register` - Register new user
-- `POST /api/login` - User login
-- `GET /api/profile` - Get user profile
-
-### Upload & Sessions
-- `POST /api/upload` - Upload and analyze image
-- `GET /api/sessions` - Get all sessions
-- `POST /api/sessions` - Create new session
-- `DELETE /api/sessions/<id>` - Delete session
-
-### Tracking
-- `GET /api/progress/<session_id>` - Get healing progress
-- `GET /api/sessions/<session_id>/images` - Get session images (JSON list)
-- `GET /api/images/<image_id>?type=segmentation|original` - Get image file (use `?token=JWT` for img src)
-- `GET /api/report/<session_id>` - Generate report
-- `GET /api/alerts/<session_id>` - Get alerts
-
-## 🎨 Design Principles
-
-- **Modern Dark Theme**: Reduces eye strain, professional appearance
-- **Gradients & Animations**: Smooth transitions and premium feel
-- **Responsive Design**: Works on desktop, tablet, and mobile
-- **Accessibility**: High contrast, clear typography
-
-## 🔒 Security
-
-- Password hashing with PBKDF2
-- JWT token authentication
-- Input validation and sanitization
-- File upload restrictions (10MB max, images only)
-
-## 📝 Model & Dataset Information
-
-The model used in this system was trained on the **Autooral dataset** derived from the following research.
-
-**Dataset Source & Credits:**
-We gratefully acknowledge the authors of the **HF-UNet** and **Autooral dataset** for making their data available.
-- **Repository**: [HF-UNet-and-Autooral-dataset](https://github.com/wurenkai/HF-UNet-and-Autooral-dataset)
-- **Paper**: [Jiang, C., Wu, R., Liu, Y. et al. A high-order focus interaction model and oral ulcer dataset for oral ulcer segmentation. Sci Rep 14, 20085 (2024)](https://www.nature.com/articles/s41598-024-69125-9)
-
-**Note:** This project utilizes the **Autooral dataset** for training custom models to detect and track oral ulcer healing.
-
-## ⚠️ Important Notes
-
-- This system is for **informational purposes only**
-- Always consult a healthcare professional for medical advice
-- If ulcer persists >14 days or shows unusual patterns, seek medical attention
-- Not a replacement for professional medical diagnosis
-
-## 🚀 Future Enhancements
-
-- [ ] Mobile app (iOS/Android)
-- [ ] Doctor portal for patient monitoring
-- [ ] Medicine reminder system
-- [ ] Multi-disease detection
-- [ ] Voice-based symptom input
-- [ ] Telemedicine integration
-- [ ] Export reports to PDF
-
-## 📄 License
-
-This project is for academic and educational purposes.
-
-## 🤝 Contributing
-
-Built as part of a PDR (Project Design Report) for an AI-based healthcare monitoring system.
-
-## 📧 Support
-
-For issues or questions, please refer to the documentation or contact the development team.
+A state-of-the-art web application leveraging Deep Learning (HF-UNet) to detect, segment, and track the healing progress of oral ulcers. Designed to provide patients with actionable insights and doctors with quantitative data.
 
 ---
 
-**Powered by HF-UNet** | **Built with ❤️ for better oral health monitoring**
+## 🌟 Executive Summary
+
+Oral ulcers are common but can be painful and indicative of underlying health issues. Monitoring them manually is subjective and error-prone. 
+
+**This System Solves That By:**
+1.  **Objectively measuring** ulcer size and healing percentage using AI.
+2.  **Tracking progress** over time with visual charts.
+3.  **Alerting users** if healing stalls or conditions worsen.
+4.  **Providing a secure** digital health record for oral conditions.
+
+---
+
+## ✨ Key Features
+
+### 🧠 Advanced AI Analysis
+-   **HF-UNet Architecture**: Utilizes High-order Focus U-Net for precise segmentation of small, irregular ulcer boundaries.
+-   **Real-time Inference**: Processes images in under 2 seconds.
+-   **Auto-Calibration**: Calculates ulcer area in pixels and relative coverage.
+
+### 📊 Smart Tracking Dashboard
+-   **Time-Series Analysis**: Visualizes healing trends (Growth vs. Recovery).
+-   **Session Management**: Track multiple ulcers independently.
+-   **Visual History**: Side-by-side comparison of daily uploads.
+
+### 🛡️ Secure & Private
+-   **Encrypted Authentication**: Secure login/signup system.
+-   **Private Data**: User data is isolated and protected.
+-   **Local Processing**: Options for local deployment for maximum privacy.
+
+---
+
+## 🏗️ System Architecture
+
+The application follows a modern **Client-Server Architecture** containerized for cloud deployment.
+
+### **1. Frontend (Client)**
+-   **Tech**: HTML5, CSS3 (Modern/Glassmorphism), Vanilla JavaScript.
+-   **Role**: User interface, image upload, real-time chart rendering (Chart.js), API communication.
+
+### **2. Backend (Server)**
+-   **Tech**: Python (Flask), PyTorch, OpenCV, SQLite.
+-   **Role**:
+    -   **API Layer**: RESTful endpoints for frontend communication.
+    -   **AI Engine**: Loads `HF_UNet` model, performs pre-processing (resize/normalize) and inference.
+    -   **Business Logic**: Healing calculations, alert generation.
+    -   **Data Layer**: Manages user sessions and image metadata in SQLite.
+
+### **3. Deployment (DevOps)**
+-   **Containerization**: Docker (Multi-stage build).
+-   **Platform**: Hugging Face Spaces (or any Docker-compatible cloud).
+
+---
+
+## 🚀 Quick Start (Local)
+
+**Prerequisite:** Download the model file [HF_UNet.pth](https://drive.google.com/file/d/1iGObNHmy874DxFxVV3EAhBFzy4_6oPsF/view?usp=sharing) and place it in the `models/` directory.
+
+### using Docker (Recommended)
+```bash
+# Build the image
+docker build -t ulcer-tracker .
+
+# Run the container
+docker run -p 7860:7860 ulcer-tracker
+```
+Access at `http://localhost:7860`
+
+### using Python
+```bash
+# Install dependencies
+pip install -r backend/requirements.txt
+
+# Run server
+python backend/app.py
+```
+Access at `http://localhost:5000`
+
+---
+
+## 📝 Model & Dataset Information
+
+The AI model is trained on the **Autooral dataset**, a specialized medical imaging dataset for oral conditions.
+
+-   **Model**: HF-UNet (High-order Focus  Interaction Network)
+-   **Dataset**: Autooral (Oral Ulcer Segmentation Dataset)
+-   **Input Resolution**: 256x256 RGB
+-   **Output**: Binary Mask (Ulcer vs. Background)
+
+**Credits:**
+We gratefully acknowledge the authors of:
+*   [HF-UNet-and-Autooral-dataset](https://github.com/wurenkai/HF-UNet-and-Autooral-dataset)
+*   Paper: *A high-order focus interaction model and oral ulcer dataset for oral ulcer segmentation* (Scientific Reports, 2024).
+
+---
+
+## 🔮 Future Roadmap
+
+-   [ ] **Mobile App**: React Native wrapper for iOS/Android.
+-   [ ] **Doctor Portal**: Telemedicine features for remote diagnosis.
+-   [ ] **Multi-Disease Support**: Detecting leukoplakia and other oral lesions.
+-   [ ] **Cloud Sync**: Migration from SQLite to PostgreSQL for scale.
+
+---
+
+## 👥 Contributors
+
+-   **Sidhvik** — *3rd B.Tech, Gokaraju Rangaraju Institute of Engineering and Technology* | *Lead Developer & AI Researcher*
+

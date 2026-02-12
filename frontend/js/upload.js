@@ -1,6 +1,6 @@
 // Upload utilities
 
-const API_BASE = 'http://localhost:5000';
+const API_BASE = ''; // Relative path for production
 
 async function uploadImage(file, sessionId) {
     const token = localStorage.getItem('token');

@@ -42,9 +42,6 @@ models/HF_UNet.pth
 
 # User Uploads
 uploads/
-*.jpg
-*.png
-*.jpeg
 
 # IDEs
 .vscode/

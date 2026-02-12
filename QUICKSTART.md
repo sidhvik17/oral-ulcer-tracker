@@ -1,75 +1,74 @@
-# 🚀 Quick Start Guide
+# ⚡ Quick Start: Zero to Hero
 
-## Run the System in 3 Steps:
+This guide will help you get the **Oral Ulcer Tracker** running on your local machine in less than 5 minutes.
 
-### Step 1: Install Dependencies
-```powershell
-cd C:\Users\ASUS\.gemini\antigravity\scratch\oral-ulcer-tracker\backend
-pip install -r requirements.txt
+## 📋 Prerequisites
+
+1.  **Python 3.8+** installed.
+2.  **Git** installed.
+3.  **Internet connection** (to download model).
+
+---
+
+## 🏃‍♂️ Step-by-Step Setup
+
+### 1. Clone & Enter Repository
+```bash
+git clone https://github.com/sidhvik17/oral-ulcer-tracker.git
+cd oral-ulcer-tracker
 ```
 
-### Step 2: Start Backend Server
-```powershell
-cd C:\Users\ASUS\.gemini\antigravity\scratch\oral-ulcer-tracker\backend
-python app.py
+### 2. 📥 Download AI Model (Crucial!)
+The AI model is too large for GitHub. You **must** download it manually.
+*   **Link**: [Download HF_UNet.pth](https://drive.google.com/file/d/1iGObNHmy874DxFxVV3EAhBFzy4_6oPsF/view?usp=sharing)
+*   **Action**: Move the downloaded file into the `models/` folder.
+*   *Result*: You should have `oral-ulcer-tracker/models/HF_UNet.pth`.
+
+### 3. Install Dependencies
+```bash
+pip install -r backend/requirements.txt
 ```
 
-Server will start at `http://localhost:5000`
-
-### Step 3: Open Frontend
-**Option A:** Double-click `frontend/index.html`
-
-**Option B:** Serve with Python:
-```powershell
-cd C:\Users\ASUS\.gemini\antigravity\scratch\oral-ulcer-tracker\frontend
-python -m http.server 8000
+### 4. 🚀 Launch the System
+```bash
+python backend/app.py
 ```
-Then open `http://localhost:8000`
+
+### 5. Access the App
+Open your browser and navigate to:
+👉 **http://localhost:5000**
 
 ---
 
-## First Time Usage:
+## 🧪 Demo Script (For Presentation)
 
-1. Click "Get Started Free" on landing page
-2. Register with username, email, password
-3. Login with your credentials
-4. Create a new tracking session
-5. Upload an oral ulcer image
-6. View AI detection results and progress!
+Follow these steps to demonstrate the system's capabilities:
 
----
+1.  **Register a User**:
+    *   Click **Get Started**.
+    *   Sign up with `demo_user` / `password123`.
 
-## Troubleshooting:
+2.  **Create a Session**:
+    *   Dashboard -> **Start New Session**.
+    *   Name: "Patient A - Week 1".
 
-**Backend won't start:**
-- Check Python version: `python --version` (need 3.8+)
-- Install missing packages: `pip install flask torch opencv-python`
+3.  **Upload Image 1 (Baseline)**:
+    *   Select "Patient A - Week 1".
+    *   Upload an ulcer image.
+    *   **Show**: The AI automatically detects the ulcer area (e.g., "Coverage: 12%").
 
-**Model loading errors:**
-- Verify `models/HF_UNet.pth` exists
-- Model will work with random weights if checkpoint fails
+4.  **Upload Image 2 (Healing)**:
+    *   Upload a second image (different one).
+    *   **Show**: The system calculates a **Healing Score** (e.g., "Healing: +15%").
+    *   Start a discussion on how this quantitative data helps doctors.
 
-**Frontend can't connect:**
-- Make sure backend is running on port 5000
-- Check browser console for CORS errors
-- Try using the HTTP server method instead of file://
-
-**Upload fails:**
-- Check file is JPG/PNG and < 10MB
-- Verify backend console for error messages
+5.  **View Progress**:
+    *   Click **View Progress**.
+    *   Show the **Healing Chart** visualizing the recovery trend.
 
 ---
 
-## What to Test:
+## 🆘 Troubleshooting
 
-✅ User registration and login
-✅ Create tracking session
-✅ Upload image (drag-drop or click)
-✅ View AI segmentation results
-✅ Upload multiple images to see healing progress
-✅ Check healing chart and statistics
-✅ View alerts if healing is slow
-
----
-
-**For full documentation, see README.md**
+*   **"Model not found" error**: Did you put `HF_UNet.pth` in the `models/` folder?
+*   **"Port already in use"**: Another app is using port 5000. Kill it or restart your PC.

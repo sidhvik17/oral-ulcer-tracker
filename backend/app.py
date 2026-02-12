@@ -1,7 +1,7 @@
 """
 Flask application entry point for Oral Ulcer Tracking System
 """
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 import torch
 import os
@@ -14,7 +14,7 @@ from routes import auth_bp, upload_bp, tracking_bp, init_model
 
 def create_app(config_class=Config):
     """Application factory"""
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder='../frontend')
     app.config.from_object(config_class)
     
     # Initialize extensions
@@ -43,18 +43,14 @@ def create_app(config_class=Config):
     # Create upload directory if it doesn't exist
     os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
     
-    # Root route
+    # Serve Frontend
     @app.route('/')
     def index():
-        return jsonify({
-            'message': 'AI-Based Oral Ulcer Healing Tracking System API',
-            'version': '1.0.0',
-            'endpoints': {
-                'auth': '/api/register, /api/login, /api/profile',
-                'upload': '/api/upload, /api/sessions',
-                'tracking': '/api/progress/<session_id>, /api/images/<session_id>, /api/report/<session_id>, /api/alerts/<session_id>'
-            }
-        })
+        return send_from_directory(app.static_folder, 'index.html')
+
+    @app.route('/<path:path>')
+    def serve_static(path):
+        return send_from_directory(app.static_folder, path)
     
     # Health check
     @app.route('/health')
@@ -69,7 +65,7 @@ if __name__ == '__main__':
     print("=" * 60)
     print("Oral Ulcer Healing Tracking System")
     print("=" * 60)
-    print("Server starting on http://localhost:5000")
-    print("API Documentation: http://localhost:5000/")
+    print("Server starting on http://localhost:7860")
+    print("API Documentation: http://localhost:7860/")
     print("=" * 60)
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=7860)

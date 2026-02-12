@@ -110,10 +110,12 @@
             window.location.href = 'index.html';
         });
 
+        const API_BASE = ''; // Same-origin in production (HF Spaces)
+
         async function loadAllImages() {
             try {
                 // Get all sessions
-                const sessionsResponse = await fetch('http://localhost:5000/api/sessions', {
+                const sessionsResponse = await fetch(`${API_BASE}/api/sessions`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
@@ -133,7 +135,7 @@
                 // Fetch images list per session (use sessions/<id>/images to get JSON, not binary)
                 const allImages = [];
                 for (const session of sessions) {
-                    const imagesResponse = await fetch(`http://localhost:5000/api/sessions/${session.id}/images`, {
+                    const imagesResponse = await fetch(`${API_BASE}/api/sessions/${session.id}/images`, {
                         headers: { 'Authorization': `Bearer ${token}` }
                     });
 
@@ -172,13 +174,13 @@
             const tokenParam = token ? '&token=' + encodeURIComponent(token) : '';
             container.innerHTML = images.map((img, index) => {
                 const date = new Date(img.upload_date).toLocaleString();
-                const imageUrl = `http://localhost:5000/api/images/${img.id}?type=segmentation${tokenParam}`;
+                const imageUrl = `${API_BASE}/api/images/${img.id}?type=segmentation${tokenParam}`;
 
                 return `
                     <div class="image-card">
                         <h4>${img.session_name} - Image ${images.length - index}</h4>
                         <p style="color: var(--text-muted); font-size: 0.9rem;">${date}</p>
-                        <img src="${imageUrl}" alt="Enhanced segmentation" onerror="var t=this; if(!t.dataset.tried){ t.dataset.tried=1; t.src='http://localhost:5000/api/images/${img.id}?type=original${tokenParam}'; } else { t.onerror=null; t.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23ddd%22/><text x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 fill=%22%23666%22>Image not available</text></svg>'; }">
+                        <img src="${imageUrl}" alt="Enhanced segmentation" onerror="var t=this; if(!t.dataset.tried){ t.dataset.tried=1; t.src='${API_BASE}/api/images/${img.id}?type=original${tokenParam}'; } else { t.onerror=null; t.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23ddd%22/><text x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 fill=%22%23666%22>Image not available</text></svg>'; }">
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                             <div>
                                 <strong>Area:</strong><br>

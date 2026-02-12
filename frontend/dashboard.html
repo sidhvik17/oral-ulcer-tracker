@@ -123,7 +123,7 @@
         async function loadDashboard() {
             try {
                 // Fetch sessions
-                const response = await fetch('http://localhost:5000/api/sessions', {
+                const response = await fetch('/api/sessions', {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -189,7 +189,7 @@
             const sessionName = document.getElementById('sessionName').value;
 
             try {
-                const response = await fetch('http://localhost:5000/api/sessions', {
+                const response = await fetch('/api/sessions', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,

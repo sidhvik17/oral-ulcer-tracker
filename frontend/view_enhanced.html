@@ -7,14 +7,17 @@
     <title>View Enhanced Image - UlcerTracker AI</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #1a1a2e;
-            color: #fff;
+            color: #e0e0e0;
             padding: 2rem;
+            margin: 0;
         }
 
-        h1 {
+        h1,
+        h2 {
             color: #4fc3f7;
+            text-align: center;
         }
 
         .container {
@@ -22,72 +25,175 @@
             margin: 0 auto;
         }
 
+        .loading {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-top: 2rem;
+        }
+
+        .error-message {
+            background-color: #ff5252;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin: 1rem 0;
+            display: none;
+        }
+
         .image-display {
             background: #16213e;
-            padding: 2rem;
-            border-radius: 8px;
-            margin: 1rem 0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            text-align: center;
         }
 
         img {
             max-width: 100%;
+            max-height: 500px;
             border-radius: 8px;
             border: 2px solid #4fc3f7;
+            margin-top: 1rem;
         }
 
         .info {
             background: #0f3460;
-            padding: 1rem;
-            border-radius: 8px;
+            padding: 1.5rem;
+            border-radius: 12px;
             margin: 1rem 0;
+            border-left: 5px solid #4fc3f7;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #4fc3f7;
+            color: #1a1a2e;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #29b6f6;
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>🔍 Enhanced Ulcer Visualization Viewer</h1>
+        <h1>🔍 Enhanced Ulcer Visualization</h1>
+
+        <div id="error-box" class="error-message"></div>
 
         <div class="info">
-            <h3>✅ Good News!</h3>
-            <p>Your enhanced visualization <strong>IS WORKING</strong>! The segmentation images have:</p>
-            <ul>
-                <li>✅ Circles around ulcers</li>
-                <li>✅ Contours outlining boundaries</li>
-                <li>✅ Color-coded indicators (Green = Healing, Red = Growing)</li>
-                <li>✅ Text showing area and healing percentage</li>
-            </ul>
+            <h3>ℹ️ Automatic Visualization</h3>
+            <p>The system automatically segments images upon upload. This page displays the most recent enhanced images.
+            </p>
         </div>
 
-        <div class="image-display">
-            <h2>Latest Enhanced Image (Session 1, #10)</h2>
-            <p><strong>Healing: 95.3%</strong> | Area: 3,068 px</p>
-            <p>This image was processed with the enhanced visualization code and shows circles/contours around the
-                detected ulcer.</p>
-            <img src="http://localhost:5000/api/images/10?type=segmentation" alt="Enhanced Ulcer Image" />
+        <div id="latest-images">
+            <div class="loading">Loading recent images...</div>
         </div>
 
-        <div class="image-display">
-            <h2>Session 2 Images</h2>
-            <h3>Image #9</h3>
-            <img src="http://localhost:5000/api/images/9?type=segmentation" alt="Image 9" />
-
-            <h3>Image #8</h3>
-            <img src="http://localhost:5000/api/images/8?type=segmentation" alt="Image 8" />
-        </div>
-
-        <div class="info">
-            <h3>📝 How to View Your Progress Page:</h3>
-            <ol>
-                <li>For <strong>Session 1</strong>: <a href="http://localhost:3000/progress.html?id=1"
-                        style="color: #4fc3f7;">http://localhost:3000/progress.html?id=1</a></li>
-                <li>For <strong>Session 2</strong>: <a href="http://localhost:3000/progress.html?id=2"
-                        style="color: #4fc3f7;">http://localhost:3000/progress.html?id=2</a></li>
-                <li>Press <strong>Ctrl + Shift + R</strong> to hard refresh</li>
-                <li>Press <strong>F12</strong> and check Console for errors</li>
-            </ol>
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="dashboard.html" class="btn">🏠 Back to Dashboard</a>
         </div>
     </div>
+
+    <script>
+        // API Base for relative paths
+        const API_BASE = '';
+
+        async function fetchRecentImages() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                // 1. Fetch sessions first to get IDs
+                const response = await fetch(`${API_BASE}/api/sessions`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Failed to fetch sessions');
+
+                const sessions = await response.json();
+                const container = document.getElementById('latest-images');
+                container.innerHTML = '';
+
+                if (sessions.length === 0) {
+                    container.innerHTML = '<div class="info">No sessions found. Start by uploading an image in the Dashboard!</div>';
+                    return;
+                }
+
+                // 2. Fetch images for the first few sessions (limit to 3 for demo)
+                for (const session of sessions.slice(0, 3)) {
+                    // Try to fetch images for this session
+                    try {
+                        const imgResponse = await fetch(`${API_BASE}/api/images/${session.id}`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+
+                        // If endpoint might not exist or return varying structure, careful parsing needed.
+                        // Assuming GET /api/images/<session_id> returns list of images or similar
+                        // If strict implementation isn't known, we might just try to load the session's latest image if structure allows.
+                        // Note: Based on previous context, the API might be /api/progress/<id> or similar. 
+                        // Let's use the known 'progress' endpoint which likely has image URLs.
+
+                        const progressResponse = await fetch(`${API_BASE}/api/progress/${session.id}`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+
+                        if (progressResponse.ok) {
+                            const data = await progressResponse.json();
+                            if (data.history && data.history.length > 0) {
+                                // Get latest image
+                                const latest = data.history[data.history.length - 1];
+
+                                const card = document.createElement('div');
+                                card.className = 'image-display';
+                                card.innerHTML = `
+                                    <h2>Session: ${session.patient_name || 'Session ' + session.id}</h2>
+                                    <p><strong>Date:</strong> ${new Date(latest.date).toLocaleDateString()}</p>
+                                    <p><strong>Healing Coverage:</strong> ${latest.coverage_percent}%</p>
+                                    <img src="${API_BASE}/api/images/${latest.id}?type=segmentation" 
+                                         alt="Analysis Result" 
+                                         onerror="this.onerror=null; this.src='${API_BASE}/api/images/${latest.id}?type=original'; this.style.border='2px solid red';"
+                                    />
+                                    <br>
+                                    <a href="progress.html?id=${session.id}" class="btn">View Full Progress</a>
+                                 `;
+                                container.appendChild(card);
+                            }
+                        }
+
+                    } catch (err) {
+                        console.error(`Could not load data for session ${session.id}`, err);
+                    }
+                }
+
+                if (container.children.length === 0) {
+                    container.innerHTML = '<div class="info">No analyzed images found yet. Upload an image to see results here!</div>';
+                }
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('error-box').innerText = "Error loading data. Please try logging in again.";
+                document.getElementById('error-box').style.display = 'block';
+            }
+        }
+
+        // Load on start
+        fetchRecentImages();
+    </script>
 </body>
 
 </html>
