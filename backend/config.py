@@ -1,11 +1,14 @@
 # Configuration settings for the application
 import os
+import warnings
 from datetime import timedelta
 
 class Config:
     """Base configuration"""
     # Secret key for JWT
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    if not os.environ.get('SECRET_KEY'):
+        warnings.warn("SECRET_KEY not set! Using insecure default. Set SECRET_KEY env var for production.", stacklevel=2)
     
     # Database
     BASE_DIR = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
